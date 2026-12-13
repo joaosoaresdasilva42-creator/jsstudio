@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https: http:; media-src https: http: blob:; worker-src blob:; frame-src https://js-studio-webtv.scalymonk.chatgpt.site">
+<title>JS Studio WebTV</title>
+<style>
+:root{color-scheme:dark;--bg:#0b111b;--surface:#111c2b;--line:#28374c;--ink:#eff5ff;--muted:#a8b7cc;--blue:#65b7ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+header{height:68px;border-bottom:1px solid var(--line);padding:0 25px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700}
+.mark{display:grid;place-items:center;width:39px;height:39px;border-radius:11px;background:#184c7a;color:#e0f2ff;font-weight:850}
+button,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);border-radius:8px;padding:9px 13px;background:#17263a;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--blue)}
+button:disabled{opacity:.55;cursor:wait}
+button.primary{background:#17578e;border-color:#2d78b8}
+.workspace{display:grid;grid-template-columns:235px minmax(0,1fr);height:calc(100vh - 68px)}
+aside{border-right:1px solid var(--line);padding:19px 13px;display:flex;flex-direction:column;overflow:hidden}
+h1{font-size:16px;margin:0 0 13px}
+input,textarea{background:#0e1826;border:1px solid var(--line);border-radius:8px;padding:10px 11px;width:100%}
+#list{display:grid;align-content:start;gap:6px;overflow:auto;min-height:0;margin-top:11px}
+.station{display:grid;grid-template-columns:38px minmax(0,1fr);text-align:left;gap:8px;width:100%;padding:11px 8px;background:transparent;border-color:transparent}
+.station[aria-current=true]{background:#18314c;border-color:#31557c}
+.station span{color:var(--blue);font-variant-numeric:tabular-nums}
+.station strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding:22px 25px;overflow:auto}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:13px}
+#name{font-size:24px;font-weight:750;overflow-wrap:anywhere}
+#status{font-size:13px;color:var(--muted);text-align:right}
+.screen{position:relative;background:#03070d;border:1px solid var(--line);border-radius:13px;overflow:hidden;aspect-ratio:16/9}
+video,iframe{border:0;width:100%;height:100%;display:block}
+.screen:fullscreen{width:100vw;height:100vh;border:0;border-radius:0}
+.screen:fullscreen video{object-fit:contain}
+[hidden]{display:none !important}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+dialog{width:min(540px,90vw);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:23px}
+dialog::backdrop{background:#000a}
+dialog h2{margin-top:0}
+dialog label{display:block;margin:12px 0 6px;color:var(--muted)}
+#messages{color:var(--muted);min-height:1.25em}
+</style>
+<script defer src="./node_modules/hls.js/dist/hls.min.js"></script>
+<script defer src="./renderer.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">JS</span>JS Studio WebTV</div><button class="primary" id="open-import">+ M3U</button></header>
+<div class="workspace">
+<aside><h1>Canais</h1><input id="search" type="search" aria-label="Buscar canais" placeholder="Nome, cidade ou número"><div id="list"></div></aside>
+<main>
+<div class="topline"><div id="name"></div><div id="status" role="status"></div></div>
+<div class="screen" id="screen">
+<video id="video" controls playsinline hidden></video>
+<iframe id="studio" title="Sinal do canal JS Studio WebTV" allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-presentation" hidden></iframe>
+</div>
+<div class="actions"><button id="previous">CH−</button><button id="next">CH+</button><button id="retry">Reconectar</button><button id="fullscreen">Tela cheia</button></div>
+</main></div>
+<dialog id="import-dialog">
+<h2>Importar canais M3U</h2>
+<label for="url">Link da lista</label><input id="url" type="url" placeholder="https://…/lista.m3u">
+<label for="file">Ou selecione um arquivo</label><input id="file" type="file" accept=".m3u,.m3u8">
+<label for="paste">Ou cole o conteúdo</label><textarea id="paste" rows="3" placeholder="#EXTM3U"></textarea>
+<p id="messages" role="status"></p>
+<div class="actions"><button class="primary" id="import">Importar</button><button id="close">Fechar</button></div>
+</dialog>
+</body></html>
