@@ -1,0 +1,27 @@
+name: JS Studio WebTV Windows
+on:
+  push:
+    branches: [js-studio-webtv-windows]
+    paths: ['windows-webtv/**']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows-webtv
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --check main.js
+      - run: node --check renderer.js
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JS-Studio-WebTV-Windows
+          path: windows-webtv/dist/JS-Studio-WebTV-Setup.exe
+          if-no-files-found: error
