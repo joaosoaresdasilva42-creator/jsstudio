@@ -42,6 +42,7 @@ function readLocalChannels() {
 }
 
 let imported = readLocalChannels();
+let bundled = [];
 let channels = [...defaults, ...imported];
 let current = 0;
 let hls;
@@ -211,7 +212,7 @@ async function importChannels() {
     const next = [...imported, ...additions];
     localStorage.setItem('webtv-channels', JSON.stringify(next));
     imported = next;
-    channels = [...defaults, ...imported];
+    channels = [...defaults, ...bundled, ...imported];
     search.value = '';
     renderList();
     byId('url').value = '';
@@ -237,3 +238,18 @@ byId('open-import').onclick = () => byId('import-dialog').showModal();
 byId('close').onclick = () => byId('import-dialog').close();
 byId('import').onclick = importChannels;
 tune(0);
+window.playlists.bundled().then(text => {
+  const seen = new Set([...defaults, ...imported].map(channel => channel.url));
+  bundled = parsePlaylist(text).slice(0, maxImported).filter(channel => {
+    if (seen.has(channel.url)) return false;
+    seen.add(channel.url);
+    return true;
+  });
+  const selected = channels[current];
+  channels = [...defaults, ...bundled, ...imported];
+  current = channels.indexOf(selected);
+  byId('name').textContent = 'CH ' + formatChannel(current) + '  ·  ' + selected.name;
+  renderList();
+}).catch(() => {
+  if (current === 0) status.textContent = 'Não foi possível carregar a lista incluída.';
+});

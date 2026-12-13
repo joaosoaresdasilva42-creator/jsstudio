@@ -2,7 +2,7 @@ name: JS Studio WebTV Windows
 on:
   push:
     branches: [js-studio-webtv-windows]
-    paths: ['windows-webtv/**']
+    paths: ['windows-webtv/**', '.github/workflows/js-studio-webtv-windows.yml']
 permissions:
   contents: read
 jobs:
@@ -17,11 +17,26 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
-      - run: node --check main.js
-      - run: node --check renderer.js
+      - run: node --check main.js && node --check preload.js && node --check renderer.js
       - run: npm run dist
+      - name: Compile installer launcher
+        shell: pwsh
+        run: |
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /r:System.Windows.Forms.dll /out:dist\Bootstrap.exe Bootstrap.cs
+          if ($LASTEXITCODE -ne 0) { throw "Launcher compilation failed." }
+      - name: Verify Windows installation and initial playlist
+        shell: pwsh
+        run: |
+          $testPlaylist = "#EXTM3U" + [Environment]::NewLine + "#EXTINF:-1,Test channel" + [Environment]::NewLine + "https://example.org/test.m3u8"
+          Set-Content -LiteralPath dist\starter-channels.m3u -Value $testPlaylist -Encoding utf8NoBOM
+          $process = Start-Process -FilePath (Resolve-Path dist\JS-Studio-WebTV-Setup.exe) -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer exited with code $($process.ExitCode)." }
+          $saved = Join-Path $env:APPDATA 'JS Studio WebTV\starter-channels.m3u'
+          if ((Get-Content -Raw -LiteralPath $saved).Trim() -ne $testPlaylist) { throw "Playlist was not installed." }
       - uses: actions/upload-artifact@v4
         with:
           name: JS-Studio-WebTV-Windows
-          path: windows-webtv/dist/JS-Studio-WebTV-Setup.exe
+          path: |
+            windows-webtv/dist/JS-Studio-WebTV-Setup.exe
+            windows-webtv/dist/Bootstrap.exe
           if-no-files-found: error

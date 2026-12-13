@@ -1,8 +1,23 @@
 const { app, BrowserWindow, ipcMain, net } = require('electron');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
+const fs = require('node:fs/promises');
 const ui = path.join(__dirname, 'index.html');
 const playlistLimit = 2 * 1024 * 1024;
+
+ipcMain.handle('bundled-playlist', async event => {
+  if (event.senderFrame?.url !== pathToFileURL(ui).href) {
+    throw new Error('Origem inválida.');
+  }
+  const file = path.join(app.getPath('appData'), 'JS Studio WebTV', 'starter-channels.m3u');
+  try {
+    if ((await fs.stat(file)).size > playlistLimit) return '';
+    return await fs.readFile(file, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return '';
+    throw error;
+  }
+});
 
 ipcMain.handle('read-playlist', async (event, raw) => {
   if (event.senderFrame?.url !== pathToFileURL(ui).href) {
